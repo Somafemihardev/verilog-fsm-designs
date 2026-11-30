@@ -1,0 +1,23 @@
+[*] GTKWave save file for the coincidence counter testbench
+[*] Open with:  make wave
+[timestart] 0
+@28
+tb_coincidence_counter.clk
+tb_coincidence_counter.det_a
+tb_coincidence_counter.det_b
+@24
+tb_coincidence_counter.window[7:0]
+@28
+tb_coincidence_counter.coinc
+@24
+tb_coincidence_counter.count_a[31:0]
+tb_coincidence_counter.count_b[31:0]
+tb_coincidence_counter.count_ab[31:0]
+@200
+-Inside the counter
+@28
+tb_coincidence_counter.dut.hit_a
+tb_coincidence_counter.dut.hit_b
+@24
+tb_coincidence_counter.dut.timer_a[7:0]
+tb_coincidence_counter.dut.timer_b[7:0]
