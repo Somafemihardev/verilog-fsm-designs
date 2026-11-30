@@ -1,0 +1,26 @@
+[*] GTKWave save file for the UART testbench
+[*] Open with:  make wave
+[timestart] 0
+@28
+tb_uart.clk
+tb_uart.rst_n
+tb_uart.tx_start
+@22
+tb_uart.tx_data[7:0]
+@28
+tb_uart.tx_busy
+tb_uart.tx
+tb_uart.tx_done
+tb_uart.line
+tb_uart.rx_valid
+@22
+tb_uart.rx_data[7:0]
+@28
+tb_uart.rx_error
+@200
+-Inside the receiver
+@28
+tb_uart.u_rx.rx_s
+@24
+tb_uart.u_rx.state[2:0]
+tb_uart.u_rx.bit_idx[2:0]
