@@ -3,14 +3,13 @@
 
 Usage
 -----
-    python3 scripts/plot_vcd.py <file.vcd> <out.png> SIGNAL [SIGNAL ...]
+    python3 scripts/plot_vcd.py [--from US] [--to US] <file.vcd> <out.png> SIGNAL [SIGNAL ...]
 
 Each SIGNAL is the name of a signal in the testbench's top scope.
-For a bus you can give names to its values, e.g.
-
-    "state=IDLE,FILL,HOLD,FAULT"
-
-so the diagram shows IDLE/FILL/... instead of 0/1/....
+  --from / --to   show only this time range, in microseconds
+  name:hex        show a bus in hexadecimal, e.g. "rx_data:hex"
+  name=A,B,C      give names to a bus's values, e.g. "state=IDLE,FILL,HOLD,FAULT"
+                  (shows IDLE/FILL/... instead of 0/1/...)
 Needs only Python 3 and matplotlib.
 """
 import sys
@@ -22,13 +21,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 
 def parse_vcd(path):
-    """Return (timescale_seconds, {top-scope signal name: [(time, value), ...]})."""
+    """Return (timescale_seconds, {name: [(time, value), ...]}, {name: width})
+    for the signals in the testbench's top scope."""
     id_to_names = {}
+    widths = {}
     scope = []
     timescale = 1e-12
     changes = {}
     t = 0
-    in_header = True
 
     units = {"s": 1.0, "ms": 1e-3, "us": 1e-6, "ns": 1e-9, "ps": 1e-12, "fs": 1e-15}
 
@@ -62,6 +62,7 @@ def parse_vcd(path):
             ident, name = tokens[i + 3], tokens[i + 4]
             if len(scope) == 1:  # keep only the testbench's own signals
                 id_to_names.setdefault(ident, []).append(name)
+                widths[name] = int(tokens[i + 2])
             i += 5
         i += 1
 
@@ -81,7 +82,7 @@ def parse_vcd(path):
         for name in id_to_names.get(ident, []):
             changes.setdefault(name, []).append((t, value))
 
-    return timescale, changes
+    return timescale, changes, widths
 
 
 def to_int(value):
@@ -92,21 +93,34 @@ def to_int(value):
 
 
 def main():
-    if len(sys.argv) < 4:
+    args = sys.argv[1:]
+    t_from = t_to = None
+    while args and args[0].startswith("--"):
+        opt = args.pop(0)
+        if opt == "--from":
+            t_from = float(args.pop(0))
+        elif opt == "--to":
+            t_to = float(args.pop(0))
+        else:
+            sys.exit(f"unknown option {opt}")
+    if len(args) < 3:
         print(__doc__)
         sys.exit(1)
 
-    vcd_path, out_path, specs = sys.argv[1], sys.argv[2], sys.argv[3:]
-    timescale, changes = parse_vcd(vcd_path)
+    vcd_path, out_path, specs = args[0], args[1], args[2:]
+    timescale, changes, widths = parse_vcd(vcd_path)
     t_end = max(t for ch in changes.values() for t, _ in ch)
 
     to_us = timescale / 1e-6
+    x_lo = t_from if t_from is not None else 0.0
+    x_hi = t_to if t_to is not None else t_end * to_us
     fig, axes = plt.subplots(len(specs), 1, figsize=(14, 0.55 * len(specs) + 1.0),
                              sharex=True)
 
     bus_labels = []  # (axis, x0, x1, text), placed once the layout is final
     for ax, spec in zip(axes, specs):
         name, _, labels = spec.partition("=")
+        name, _, fmt = name.partition(":")
         labels = labels.split(",") if labels else None
         if name not in changes:
             sys.exit(f"signal '{name}' not found in {vcd_path}")
@@ -123,14 +137,20 @@ def main():
             ax.set_ylim(-0.25, 1.35)
         else:
             for (t0, v), (t1, _) in zip(points[:-1], points[1:]):
-                if t1 <= t0:
+                x0, x1 = max(t0 * to_us, x_lo), min(t1 * to_us, x_hi)
+                if x1 <= x0:
                     continue
-                x0, x1 = t0 * to_us, t1 * to_us
                 ax.fill_between([x0, x1], 0.1, 0.9, color="#e8f0fb",
                                 edgecolor="#1f5fbf", linewidth=1.0)
                 n = to_int(v)
-                text = (labels[n] if labels and n is not None and n < len(labels)
-                        else (str(n) if n is not None else "x"))
+                if n is None:
+                    text = "x"
+                elif labels and n < len(labels):
+                    text = labels[n]
+                elif fmt == "hex":
+                    text = format(n, "0{}X".format(max(1, (widths[name] + 3) // 4)))
+                else:
+                    text = str(n)
                 bus_labels.append((ax, x0, x1, text))
             ax.set_ylim(0, 1)
 
@@ -140,7 +160,7 @@ def main():
             ax.spines[side].set_visible(False)
 
     axes[-1].set_xlabel("time (µs)")
-    axes[-1].set_xlim(0, t_end * to_us)
+    axes[-1].set_xlim(x_lo, x_hi)
     fig.tight_layout(h_pad=0.2)
 
     # Write each bus value inside its segment, shrinking the font if needed

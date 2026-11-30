@@ -4,7 +4,7 @@
 #   make synth   synthesize every design with Yosys
 #   make clean   delete all build folders
 
-DESIGNS := fluid_level_controller
+DESIGNS := fluid_level_controller uart coincidence_counter
 
 .PHONY: test synth clean
 

@@ -2,13 +2,19 @@
 
 [![CI](https://github.com/Somafemihardev/verilog-fsm-designs/actions/workflows/ci.yml/badge.svg)](https://github.com/Somafemihardev/verilog-fsm-designs/actions/workflows/ci.yml)
 
-Synthesizable Verilog designs. Each one has a self-checking testbench and
-documentation. Every push re-runs the simulations with Icarus Verilog and a
-synthesis check with Yosys on GitHub Actions.
+Synthesizable Verilog designs: six modules across three projects. Each project
+has a self-checking testbench and documentation. Every push re-runs all the
+simulations with Icarus Verilog and a synthesis check with Yosys on GitHub
+Actions.
 
 | Design | What it does | Tests |
 |---|---|---|
 | [Fluid level controller](fluid_level_controller/) | FSM that keeps a tank between two level probes. It has debounced inputs and hysteresis, and detects overflow, probe failures and dry-run timeouts. | 22 checks, all passing |
+| [UART transmitter and receiver](uart/) | 8N1 serial link with mid-bit sampling, glitch rejection and framing-error detection. Tested with ±3 % baud-rate mismatch. | 13 checks, all passing |
+| [Coincidence counter](coincidence_counter/) | Counts particles crossing two detectors within a programmable time window. The accidental rate is checked against $2\tau R_A R_B$. | 16 checks, all passing |
+
+Modules: `debounce`, `fluid_level_controller`, `uart_tx`, `uart_rx`,
+`pulse_sync`, `coincidence_counter`.
 
 ## Tools
 
@@ -32,10 +38,9 @@ On Linux, run only the `apt install` line.
 ## Run it
 
 ```bash
-make test                     # every design's testbench
-make synth                    # every design's synthesis check
-cd fluid_level_controller
-make wave                     # open the waveform in GTKWave
+make test                # every design's testbench
+make synth               # every design's synthesis check
+cd uart && make wave     # open one design's waveform in GTKWave
 ```
 
 ## Layout
@@ -43,11 +48,13 @@ make wave                     # open the waveform in GTKWave
 ```
 verilog-fsm-designs/
 ├── fluid_level_controller/
+├── uart/
+├── coincidence_counter/
 │   ├── rtl/        synthesizable design
 │   ├── tb/         self-checking testbench
 │   ├── docs/       waveform image, GTKWave setup
-│   ├── Makefile
-│   └── README.md   spec, state diagram, test plan, results
+│   ├── Makefile    sim / test / wave / plot / synth
+│   └── README.md   how it works, test plan, results
 ├── scripts/
 │   └── plot_vcd.py draws a waveform PNG from a VCD file
 ├── .github/workflows/ci.yml
