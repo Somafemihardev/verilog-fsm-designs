@@ -1,0 +1,27 @@
+[*] GTKWave save file for the fluid level controller testbench
+[*] Open with:  make wave
+[timestart] 0
+@28
+tb_fluid_level_controller.clk
+tb_fluid_level_controller.rst_n
+tb_fluid_level_controller.enable
+tb_fluid_level_controller.sensor_low
+tb_fluid_level_controller.sensor_high
+tb_fluid_level_controller.sensor_overflow
+tb_fluid_level_controller.fault_clear
+@24
+tb_fluid_level_controller.state[1:0]
+@28
+tb_fluid_level_controller.pump_on
+tb_fluid_level_controller.alarm
+@24
+tb_fluid_level_controller.fault_code[1:0]
+@200
+-Inside the controller
+@28
+tb_fluid_level_controller.dut.lvl_low
+tb_fluid_level_controller.dut.lvl_high
+tb_fluid_level_controller.dut.lvl_ovf
+tb_fluid_level_controller.dut.ready
+@24
+tb_fluid_level_controller.dut.fill_timer[7:0]

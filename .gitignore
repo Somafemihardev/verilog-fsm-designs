@@ -1,0 +1,5 @@
+# Simulation and synthesis outputs (rebuilt with make)
+build/
+*.vcd
+*.vvp
+__pycache__/
